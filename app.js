@@ -80,6 +80,16 @@ if (cancelBtn) {
 }
 modal?.addEventListener('click', (e) => { if (e.target === modal) closeCamera(); });
 
+// Fallback: delegate clicks in case the button is obscured or listeners miss on some mobile browsers
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('.camera-cancel');
+    if (btn) closeCamera();
+});
+document.addEventListener('touchend', (e) => {
+    const btn = e.target.closest && e.target.closest('.camera-cancel');
+    if (btn) { e.preventDefault(); closeCamera(); }
+});
+
 galleryBtn?.addEventListener('click', () => filePicker.click());
 galleryBtn?.addEventListener('touchend', (ev) => { ev.preventDefault(); filePicker.click(); });
 filePicker?.addEventListener('change', async (e) => {
@@ -196,10 +206,30 @@ async function startCamera(){
 }
 
 function closeCamera(){
-    if (videoEl){ videoEl.pause(); videoEl.srcObject = null; }
+    // stop and clear video stream
+    if (videoEl){
+        try { videoEl.pause(); } catch(e){}
+        try { videoEl.srcObject = null; } catch(e){}
+    }
     if (cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
-    modal.classList.add('hidden');
+
+    // stop any recording
     stopRecording(true);
+
+    // hide modal
+    if (modal) modal.classList.add('hidden');
+
+    // clear gallery and UI
+    gallery = [];
+    recordedChunks = [];
+    mediaRecorder = null;
+    if (thumbsList) thumbsList.innerHTML = '';
+    if (selectedStrip) selectedStrip.innerHTML = '';
+    if (filePicker) filePicker.value = '';
+
+    // reset controls
+    if (captureBtn) captureBtn.textContent = '●';
+    stopTimer();
 }
 
 function capturePhoto(){

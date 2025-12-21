@@ -202,6 +202,7 @@ body {
     padding:12px;
     color:#fff;
 }
+.camera-top{position:relative;z-index:1100}
 .camera-top button { background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer }
 .camera-view{
     position: relative;
