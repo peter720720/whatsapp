@@ -8,8 +8,103 @@
 
 :root {
     --backgroundColor: #313133;
+    --iconColor: #1D6F56;
+    --cardColor: #3E3E3E;
+    --activeCardColor: #4B4B4B;
+    --textColor: #9E9EA0;
+    --currentMusic: #333335;
+    --progressBar: #ffa500;
+
+    --Blue: #3498db;
+    --Teal: #1abc9c;
+    --Cyan: #00bcd4;
+
+    --Green: #2ecc71;
+    --MaterialGreen: #4caf50;
+    --LightGreen: #8bc34a;
+
+    --Red: #e74c3c;
+    --BrightRed: #ff5252;
+    --DeepRed: #ff1744;
+
+    --Purple: #9b59b6;
+    --DeepPurple: #673ab7;
+    --Indigo: #3f51b5;
+    --DarkGray: #333333;
+    --LightGray: #555555;
+    --Black: #000000;
+
+    --progressBar: linear-gradient(90deg, #00bcd4, #2196f3, #3f51b5);
+
+    --progressBar: linear-gradient(90deg, #2ecc71, #27ae60, #16a085);
+
+    --progressBar: linear-gradient(90deg, #9b59b6, #8e44ad, #e91e63);
+
+
 }
 
+body {
+    /* background: black; */
+}
+
+.container {
+    border: 2px solid gray;
+    border-radius: 35px;
+    margin: auto;
+    margin-top: 2rem;
+    width: 95%;
+    height: 80vh;
+}
+
+.min {
+    background: var(--activeCardColor);
+    border: 1px solid var(--activeCardColor);
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    margin: auto;
+    margin-top: -1.1rem;
+    height: 20px;
+    width: 170px;
+}
+
+.header {
+    background: var(--Green);
+    border-top-left-radius: 35px;
+    border-top-right-radius: 35px;
+    padding: 1rem;
+}
+
+.logo h2 {
+    color: white;
+    /* width: 25%; */
+}
+
+.sep {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.fa-camera, .fa-ellipsis-vertical {
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.snap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.snap i {
+    color: white;
+    font-size: 18px;
+    transition: color 0.2s ease;
+}
 .border {
     background: var(--backgroundColor);
     border-radius: 50%;
@@ -42,9 +137,17 @@
 }
 
 @keyframes pop {
-    0% { transform: scale(1); }
-    40% { transform: scale(2.2); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(2.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
 }
 
 /* BIG CONFETTI */
@@ -62,8 +165,83 @@
         transform: translate(0, 0) rotate(0deg);
         opacity: 1;
     }
+
     100% {
         transform: translate(var(--x), var(--y)) rotate(1080deg);
         opacity: 0;
     }
 }
+
+/* Camera modal styles */
+.hidden { display: none; }
+.camera-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+}
+.camera-content {
+    width: 95%;
+    max-width: 1000px;
+    height: 80vh;
+    margin: auto;
+    background: var(--cardColor);
+    border-radius: 35px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+}
+.camera-top {
+    display:flex;
+    justify-content:space-between;
+    padding:12px;
+    color:#fff;
+}
+.camera-top button { background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer }
+.camera-view{
+    position: relative;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:48vh;
+}
+#cameraVideo {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    -webkit-transform: scaleX(1);
+}
+.camera-fallback{position:absolute;color:#ddd;font-size:14px;}
+.record-timer{position:absolute;left:12px;top:12px;color:#fff;background:rgba(0,0,0,0.4);padding:6px 8px;border-radius:6px;font-family:monospace}
+.record-timer.hidden{display:none}
+
+.camera-bottom{background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.8));padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.selected-strip{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
+.selected-item{min-width:72px;height:72px;border-radius:8px;overflow:hidden;position:relative;background:#ccc;display:flex;align-items:center;justify-content:center}
+.selected-item img, .selected-item video{width:100%;height:100%;object-fit:cover}
+.selected-item .sel-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.36);display:flex;align-items:flex-start;justify-content:flex-start;padding:6px}
+.sel-number{background:rgba(255,255,255,0.9);color:#000;padding:2px 6px;border-radius:12px;font-weight:700;font-size:12px}
+.sel-send{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,0.95);border-radius:18px;padding:6px 8px;font-size:12px}
+
+.controls{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px}
+.icon-btn{background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer}
+.capture-btn{width:64px;height:64px;border-radius:50%;background:#fff;color:#000;border:none;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+.mode-toggle{display:flex;gap:8px;justify-content:center}
+.mode{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:4px 10px;border-radius:20px}
+.mode.active{background:#fff;color:#000}
+
+.thumbs{height:96px;overflow:hidden}
+.thumbs-list{display:flex;gap:8px;overflow:auto;padding:6px}
+.thumb{width:72px;height:72px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
+.thumb img, .thumb video{width:100%;height:100%;object-fit:cover}
+.thumb .thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.15);display:flex;align-items:flex-end;justify-content:flex-end;padding:6px}
+.thumb .order-badge{background:#fff;color:#000;padding:2px 6px;border-radius:12px;font-weight:700;font-size:12px}
+
+.hidden-input{display:none}

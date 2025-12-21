@@ -41,3 +41,198 @@ function bigConfetti() {
         setTimeout(() => c.remove(), 900);
     }
 }
+
+// Camera + gallery behavior
+const cameraBtn = document.querySelector('.fa-camera');
+const modal = document.getElementById('cameraModal');
+const videoEl = document.getElementById('cameraVideo');
+const filePicker = document.getElementById('filePicker');
+const thumbsList = document.getElementById('thumbsList');
+const selectedStrip = document.getElementById('selectedStrip');
+const captureBtn = document.getElementById('captureBtn');
+const galleryBtn = document.getElementById('galleryBtn');
+const switchBtn = document.getElementById('switchBtn');
+const modeButtons = document.querySelectorAll('.mode');
+const cancelBtn = document.querySelector('.camera-cancel');
+const recordTimer = document.getElementById('recordTimer');
+
+let cameraStream = null;
+let currentFacing = 'environment';
+let mode = 'photo';
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordStart = 0;
+
+// gallery model
+let gallery = []; // {id, type, src, selectedOrder}
+
+function uid() { return Math.random().toString(36).slice(2,9); }
+
+if (cameraBtn) {
+    cameraBtn.style.cursor = 'pointer';
+    cameraBtn.addEventListener('click', openCamera);
+}
+
+if (cancelBtn) {
+    cancelBtn.addEventListener('click', closeCamera);
+    cancelBtn.addEventListener('touchend', (ev) => { ev.preventDefault(); closeCamera(); });
+    cancelBtn.style.cursor = 'pointer';
+}
+modal?.addEventListener('click', (e) => { if (e.target === modal) closeCamera(); });
+
+galleryBtn?.addEventListener('click', () => filePicker.click());
+galleryBtn?.addEventListener('touchend', (ev) => { ev.preventDefault(); filePicker.click(); });
+filePicker?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files) {
+        const type = f.type.startsWith('video') ? 'video' : 'image';
+        const src = await readFileAsDataURL(f);
+        addToGallery({ id: uid(), type, src });
+    }
+    filePicker.value = '';
+});
+
+switchBtn?.addEventListener('click', async () => {
+    currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+    await startCamera();
+});
+
+modeButtons.forEach(b => b.addEventListener('click', () => {
+    modeButtons.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    mode = b.dataset.mode;
+    captureBtn.textContent = mode === 'photo' ? '●' : (mediaRecorder && mediaRecorder.state === 'recording' ? '■' : '●');
+}));
+
+if (captureBtn) {
+    captureBtn.addEventListener('click', async () => {
+        if (mode === 'photo') capturePhoto();
+        else { if (!mediaRecorder || mediaRecorder.state === 'inactive') startRecording(); else stopRecording(); }
+    });
+    captureBtn.addEventListener('touchend', (ev) => { ev.preventDefault(); if (mode === 'photo') capturePhoto(); else { if (!mediaRecorder || mediaRecorder.state === 'inactive') startRecording(); else stopRecording(); } });
+}
+
+function readFileAsDataURL(file){
+    return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+    });
+}
+
+function addToGallery(item){
+    gallery.push(item);
+    renderThumbs();
+}
+
+function renderThumbs(){
+    thumbsList.innerHTML = '';
+    for (const g of gallery) {
+        const div = document.createElement('div');
+        div.className = 'thumb';
+        div.dataset.id = g.id;
+        if (g.type === 'image') div.innerHTML = `<img src="${g.src}" alt="">`;
+        else div.innerHTML = `<video src="${g.src}" muted></video>`;
+
+        const overlay = document.createElement('div'); overlay.className='thumb-overlay';
+        const badge = document.createElement('div'); badge.className='order-badge'; badge.textContent = g.selectedOrder||'';
+        overlay.appendChild(badge);
+        div.appendChild(overlay);
+
+        div.addEventListener('click', () => toggleSelect(g.id));
+        thumbsList.appendChild(div);
+    }
+    renderSelectedStrip();
+}
+
+function renderSelectedStrip(){
+    selectedStrip.innerHTML = '';
+    const selected = gallery.filter(x=>x.selectedOrder).sort((a,b)=>a.selectedOrder-b.selectedOrder);
+    for (const s of selected){
+        const el = document.createElement('div'); el.className='selected-item';
+        if (s.type==='image') el.innerHTML = `<img src="${s.src}">`;
+        else el.innerHTML = `<video src="${s.src}" muted></video>`;
+        const overlay = document.createElement('div'); overlay.className='sel-overlay';
+        const num = document.createElement('div'); num.className='sel-number'; num.textContent = s.selectedOrder;
+        overlay.appendChild(num);
+        const send = document.createElement('button'); send.className='sel-send'; send.textContent='✈';
+        send.addEventListener('click', ()=>chooseContactAndSend(s));
+        el.appendChild(overlay); el.appendChild(send);
+        selectedStrip.appendChild(el);
+    }
+}
+
+function toggleSelect(id){
+    const item = gallery.find(x=>x.id===id); if(!item) return;
+    if (!item.selectedOrder){
+        // assign next order
+        const max = gallery.reduce((m,c)=>Math.max(m, c.selectedOrder||0), 0);
+        item.selectedOrder = max + 1;
+    } else {
+        const removedOrder = item.selectedOrder; item.selectedOrder = undefined;
+        // renumber others
+        gallery.forEach(g=>{ if (g.selectedOrder && g.selectedOrder>removedOrder) g.selectedOrder -=1; });
+    }
+    renderThumbs();
+}
+
+function chooseContactAndSend(item){
+    const contact = prompt('Select contact name to send to:');
+    if (contact) alert(`Sending ${item.type} to ${contact}`);
+}
+
+async function openCamera(){
+    modal.classList.remove('hidden');
+    await startCamera();
+}
+
+async function startCamera(){
+    if (cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+    try{
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacing }, audio: mode==='video' });
+        if (videoEl) { videoEl.srcObject = cameraStream; await videoEl.play().catch(()=>{}); }
+    }catch(e){ console.warn('camera start failed', e); const fb = modal.querySelector('.camera-fallback'); if(fb) fb.style.display='block'; }
+}
+
+function closeCamera(){
+    if (videoEl){ videoEl.pause(); videoEl.srcObject = null; }
+    if (cameraStream){ cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+    modal.classList.add('hidden');
+    stopRecording(true);
+}
+
+function capturePhoto(){
+    if (!videoEl) return;
+    const c = document.createElement('canvas'); c.width = videoEl.videoWidth; c.height = videoEl.videoHeight;
+    const ctx = c.getContext('2d'); ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg'); addToGallery({ id: uid(), type: 'image', src: data });
+}
+
+function startRecording(){
+    if (!cameraStream) return;
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(cameraStream, { mimeType: 'video/webm;codecs=vp9' });
+    mediaRecorder.ondataavailable = (e)=> { if (e.data && e.data.size) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = ()=>{
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const src = URL.createObjectURL(blob);
+        addToGallery({ id: uid(), type: 'video', src });
+        stopTimer();
+    };
+    mediaRecorder.start();
+    startTimer();
+    captureBtn.textContent='■';
+}
+
+function stopRecording(force){
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    mediaRecorder = null;
+    captureBtn.textContent='●';
+    if (force) stopTimer();
+}
+
+function startTimer(){ recordStart = Date.now(); recordTimer.classList.remove('hidden'); updateTimer(); }
+function stopTimer(){ recordTimer.classList.add('hidden'); recordTimer.textContent='00:00'; clearTimeout(recordTimer._t); }
+function updateTimer(){ const s = Math.floor((Date.now()-recordStart)/1000); const mm = String(Math.floor(s/60)).padStart(2,'0'); const ss = String(s%60).padStart(2,'0'); recordTimer.textContent = `${mm}:${ss}`; recordTimer._t = setTimeout(updateTimer, 250); }
+

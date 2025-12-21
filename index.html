@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,10 +10,73 @@
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <title>Document</title>
 </head>
+
 <body>
-    <div class="border">
-        <i class="fa-regular fa-heart"></i>
+    <div class="container">
+        <div class="header">
+            <div class="min"></div>
+
+            <div class="sep">
+                <div class="logo">
+                    <h2>ChatNest</h2>
+                    <!-- <img src="/img/logo.png" alt=""> -->
+                </div>
+
+                <div class="snap">
+                    <div class="fa-camera">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <div class="fa-ellipsis-vertical">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="border">
+            <i class="fa-regular fa-heart"></i>
+        </div>
     </div>
+    <!-- Camera modal / picker -->
+    <div id="cameraModal" class="camera-modal hidden">
+        <div class="camera-content">
+            <div class="camera-top">
+                <button type="button" class="camera-cancel" aria-label="Cancel">✕</button>
+                <div class="camera-top-right">
+                    <button type="button" class="camera-flash" title="Toggle flash">⚡</button>
+                </div>
+            </div>
+
+            <div class="camera-view">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <div class="camera-fallback">Camera not available</div>
+                <div id="recordTimer" class="record-timer hidden">00:00</div>
+            </div>
+
+            <div class="camera-bottom">
+                <div class="selected-strip" id="selectedStrip"></div>
+
+                <div class="controls">
+                    <button type="button" id="galleryBtn" class="icon-btn" title="Open gallery">🖼️</button>
+                    <button type="button" id="captureBtn" class="capture-btn" title="Capture">●</button>
+                    <button type="button" id="switchBtn" class="icon-btn" title="Switch camera">🔄</button>
+                </div>
+
+                <div class="mode-toggle">
+                    <button data-mode="photo" class="mode active">Photo</button>
+                    <button data-mode="video" class="mode">Video</button>
+                </div>
+
+                <div class="thumbs" id="thumbs">
+                    <div class="thumbs-list" id="thumbsList"></div>
+                </div>
+            </div>
+
+            <input id="filePicker" type="file" accept="image/*,video/*" multiple class="hidden-input">
+        </div>
+    </div>
+
     <script src="app.js"></script>
+
 </body>
+
 </html>
