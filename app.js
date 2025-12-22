@@ -73,6 +73,12 @@ if (cameraBtn) {
     cameraBtn.addEventListener('click', openCamera);
 }
 
+// hide video and gallery UI until camera is opened
+if (videoEl) videoEl.style.display = 'none';
+const thumbsContainer = document.getElementById('thumbs');
+if (thumbsContainer) thumbsContainer.style.display = 'none';
+if (selectedStrip) selectedStrip.style.display = 'none';
+
 if (cancelBtn) {
     cancelBtn.addEventListener('click', closeCamera);
     cancelBtn.addEventListener('touchend', (ev) => { ev.preventDefault(); closeCamera(); });
@@ -194,6 +200,12 @@ function chooseContactAndSend(item){
 
 async function openCamera(){
     modal.classList.remove('hidden');
+    // show video and gallery UI
+    if (videoEl) videoEl.style.display = 'block';
+    if (thumbsContainer) thumbsContainer.style.display = 'block';
+    if (selectedStrip) selectedStrip.style.display = 'flex';
+    // re-render gallery/thumbs in case items were previously selected
+    try { renderThumbs(); } catch (e) {}
     await startCamera();
 }
 
@@ -219,13 +231,14 @@ function closeCamera(){
     // hide modal
     if (modal) modal.classList.add('hidden');
 
-    // clear gallery and UI
-    gallery = [];
-    recordedChunks = [];
-    mediaRecorder = null;
-    if (thumbsList) thumbsList.innerHTML = '';
-    if (selectedStrip) selectedStrip.innerHTML = '';
-    if (filePicker) filePicker.value = '';
+    // hide video and gallery UI
+    if (videoEl) videoEl.style.display = 'none';
+    if (thumbsContainer) thumbsContainer.style.display = 'none';
+    if (selectedStrip) selectedStrip.style.display = 'none';
+
+        // do NOT clear gallery or selections — preserve between opens
+        recordedChunks = [];
+        mediaRecorder = null;
 
     // reset controls
     if (captureBtn) captureBtn.textContent = '●';
@@ -266,3 +279,31 @@ function startTimer(){ recordStart = Date.now(); recordTimer.classList.remove('h
 function stopTimer(){ recordTimer.classList.add('hidden'); recordTimer.textContent='00:00'; clearTimeout(recordTimer._t); }
 function updateTimer(){ const s = Math.floor((Date.now()-recordStart)/1000); const mm = String(Math.floor(s/60)).padStart(2,'0'); const ss = String(s%60).padStart(2,'0'); recordTimer.textContent = `${mm}:${ss}`; recordTimer._t = setTimeout(updateTimer, 250); }
 
+
+const openBtn = document.getElementById('openCam');
+const closeBtn = document.getElementById('closeCam');
+const overlay = document.getElementById('cameraOverlay');
+const video = document.getElementById('camera');
+
+let stream = null;
+
+openBtn.addEventListener('click', async () => {
+    overlay.style.display = 'block';
+
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+    } catch (err) {
+        alert('Camera access denied');
+        overlay.style.display = 'none';
+    }
+});
+
+closeBtn.addEventListener('click', () => {
+    overlay.style.display = 'none';
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+});

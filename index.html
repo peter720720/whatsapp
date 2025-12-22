@@ -23,56 +23,66 @@
                 </div>
 
                 <div class="snap">
-                    <div class="fa-camera">
+
+                    <div class="fa-camera" id="openCam">
                         <i class="fa-solid fa-camera"></i>
                     </div>
+
                     <div class="fa-ellipsis-vertical">
                         <i class="fa-solid fa-ellipsis-vertical"></i>
                     </div>
+
+                    <div id="cameraOverlay">
+                        <button id="closeCam">✖</button>
+                        <video id="camera" autoplay playsinline></video>
+                    </div>
+
                 </div>
             </div>
         </div>
         <div class="border">
             <i class="fa-regular fa-heart"></i>
         </div>
+        <!-- <div id="cameraModal" class="camera-modal hidden">
+            <div class="camera-content">
+                <div class="camera-top">
+                    <button type="button" class="camera-cancel" aria-label="Cancel">✕</button>
+                    <div class="camera-top-right">
+                        <button type="button" class="camera-flash" title="Toggle flash">⚡</button>
+                    </div>
+                </div>
+
+                <div class="camera-view">
+                    <video id="cameraVideo" autoplay playsinline></video>
+                    <div id="recordTimer" class="record-timer hidden">00:00</div>
+                </div>
+
+                <div class="camera-bottom">
+                    <div class="selected-strip" id="selectedStrip"></div>
+
+                    <div class="controls">
+                        <button type="button" id="galleryBtn" class="icon-btn" title="Open gallery">🖼️</button>
+                        <div class="btn-background">
+                            <button type="button" id="captureBtn" class="capture-btn" title="Capture"></button>
+                        </div>
+                        <button type="button" id="switchBtn" class="icon-btn" title="Switch camera">🔄</button>
+                    </div>
+
+                    <div class="mode-toggle">
+                        <button data-mode="video" class="mode">Video</button>
+                        <button data-mode="photo" class="mode active">Photo</button>
+                    </div>
+
+                    <div class="thumbs" id="thumbs">
+                        <div class="thumbs-list" id="thumbsList"></div>
+                    </div>
+                </div>
+
+                <input id="filePicker" type="file" accept="image/*,video/*" multiple class="hidden-input">
+            </div>
+        </div> -->
     </div>
     <!-- Camera modal / picker -->
-    <div id="cameraModal" class="camera-modal hidden">
-        <div class="camera-content">
-            <div class="camera-top">
-                <button type="button" class="camera-cancel" aria-label="Cancel">✕</button>
-                <div class="camera-top-right">
-                    <button type="button" class="camera-flash" title="Toggle flash">⚡</button>
-                </div>
-            </div>
-
-            <div class="camera-view">
-                <video id="cameraVideo" autoplay playsinline></video>
-                <div id="recordTimer" class="record-timer hidden">00:00</div>
-            </div>
-
-            <div class="camera-bottom">
-                <div class="selected-strip" id="selectedStrip"></div>
-
-                <div class="controls">
-                    <button type="button" id="galleryBtn" class="icon-btn" title="Open gallery">🖼️</button>
-                    <button type="button" id="captureBtn" class="capture-btn" title="Capture">●</button>
-                    <button type="button" id="switchBtn" class="icon-btn" title="Switch camera">🔄</button>
-                </div>
-
-                <div class="mode-toggle">
-                    <button data-mode="photo" class="mode active">Photo</button>
-                    <button data-mode="video" class="mode">Video</button>
-                </div>
-
-                <div class="thumbs" id="thumbs">
-                    <div class="thumbs-list" id="thumbsList"></div>
-                </div>
-            </div>
-
-            <input id="filePicker" type="file" accept="image/*,video/*" multiple class="hidden-input">
-        </div>
-    </div>
 
     <script src="app.js"></script>
 

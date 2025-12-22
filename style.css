@@ -48,12 +48,12 @@ body {
 }
 
 .container {
-    border: 2px solid gray;
-    border-radius: 35px;
+    border: 2px solid var(--LightGray);
+    /* border-radius: 35px; */
     margin: auto;
     margin-top: 2rem;
     width: 95%;
-    height: 80vh;
+    height: 150vh;
 }
 
 .min {
@@ -69,8 +69,8 @@ body {
 
 .header {
     background: var(--Green);
-    border-top-left-radius: 35px;
-    border-top-right-radius: 35px;
+    /* border-top-left-radius: 35px;
+    border-top-right-radius: 35px; */
     padding: 1rem;
 }
 
@@ -86,7 +86,8 @@ body {
     margin-top: 2rem;
 }
 
-.fa-camera, .fa-ellipsis-vertical {
+.fa-camera,
+.fa-ellipsis-vertical {
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -105,6 +106,7 @@ body {
     font-size: 18px;
     transition: color 0.2s ease;
 }
+
 .border {
     background: var(--backgroundColor);
     border-radius: 50%;
@@ -172,77 +174,32 @@ body {
     }
 }
 
-/* Camera modal styles */
-.hidden { display: none; }
-.camera-modal {
+#cameraOverlay {
     position: fixed;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0,0,0,0.6);
-    z-index: 1000;
+    background: black;
+    display: none;
+    z-index: 9999;
 }
-.camera-content {
-    width: 95%;
-    max-width: 1000px;
-    height: 80vh;
-    margin: auto;
-    background: var(--cardColor);
-    border-radius: 35px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
+
+/* Video full screen */
+#camera {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
-.camera-top {
-    display:flex;
-    justify-content:space-between;
-    padding:12px;
-    color:#fff;
+
+/* Cancel button */
+#closeCam {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10000; /* VERY IMPORTANT */
+    font-size: 22px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 50%;
+    cursor: pointer;
 }
-.camera-top{position:relative;z-index:1100}
-.camera-top button { background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer }
-.camera-view{
-    position: relative;
-    background:#000;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:48vh;
-}
-#cameraVideo {
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    -webkit-transform: scaleX(1);
-}
-.camera-fallback{position:absolute;color:#ddd;font-size:14px;}
-.record-timer{position:absolute;left:12px;top:12px;color:#fff;background:rgba(0,0,0,0.4);padding:6px 8px;border-radius:6px;font-family:monospace}
-.record-timer.hidden{display:none}
-
-.camera-bottom{background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.8));padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.selected-strip{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
-.selected-item{min-width:72px;height:72px;border-radius:8px;overflow:hidden;position:relative;background:#ccc;display:flex;align-items:center;justify-content:center}
-.selected-item img, .selected-item video{width:100%;height:100%;object-fit:cover}
-.selected-item .sel-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.36);display:flex;align-items:flex-start;justify-content:flex-start;padding:6px}
-.sel-number{background:rgba(255,255,255,0.9);color:#000;padding:2px 6px;border-radius:12px;font-weight:700;font-size:12px}
-.sel-send{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,0.95);border-radius:18px;padding:6px 8px;font-size:12px}
-
-.controls{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px}
-.icon-btn{background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer}
-.capture-btn{width:64px;height:64px;border-radius:50%;background:#fff;color:#000;border:none;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-
-.mode-toggle{display:flex;gap:8px;justify-content:center}
-.mode{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:4px 10px;border-radius:20px}
-.mode.active{background:#fff;color:#000}
-
-.thumbs{height:96px;overflow:hidden}
-.thumbs-list{display:flex;gap:8px;overflow:auto;padding:6px}
-.thumb{width:72px;height:72px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
-.thumb img, .thumb video{width:100%;height:100%;object-fit:cover}
-.thumb .thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.15);display:flex;align-items:flex-end;justify-content:flex-end;padding:6px}
-.thumb .order-badge{background:#fff;color:#000;padding:2px 6px;border-radius:12px;font-weight:700;font-size:12px}
-
-.hidden-input{display:none}
