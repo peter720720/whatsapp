@@ -48,11 +48,6 @@ body {
 }
 
 .container {
-    border: 2px solid var(--LightGray);
-    /* border-radius: 35px; */
-    margin: auto;
-    margin-top: 2rem;
-    width: 95%;
     height: 150vh;
 }
 
